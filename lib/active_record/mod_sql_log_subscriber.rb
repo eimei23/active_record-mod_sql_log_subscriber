@@ -1,23 +1,17 @@
 # frozen_string_literal: true
 
 require 'json'
-require 'active_support/configurable'
 require 'active_support/log_subscriber'
 require 'active_record'
 
 module ActiveRecord
   class ModSqlLogSubscriber < ::ActiveSupport::LogSubscriber
-    include ActiveSupport::Configurable
-
     IGNORE_PAYLOAD_NAMES = ['SCHEMA', 'TRANSACTION'].freeze
 
-    config_accessor :disable, :log_level, :log_format, :target_statements
-
-    # Default values
-    self.disable = false
-    self.log_level = :info
-    self.log_format = :text
-    self.target_statements = %w(insert update delete truncate begin commit rollback savepoint release\ savepoint)
+    class_attribute :disable,           default: false
+    class_attribute :log_level,         default: :info
+    class_attribute :log_format,        default: :text
+    class_attribute :target_statements, default: ['insert', 'update', 'delete', 'truncate', 'begin', 'commit', 'rollback', 'savepoint', 'release savepoint']
 
     def sql(event)
       return if self.disable
