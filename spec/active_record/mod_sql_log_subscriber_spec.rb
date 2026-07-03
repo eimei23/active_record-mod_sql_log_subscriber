@@ -3,7 +3,7 @@
 require_relative '../spec_helper'
 
 require 'logger'
-require 'active_record/type'
+require 'active_record'
 require 'active_record/relation/query_attribute'
 require 'active_record/mod_sql_log_subscriber'
 
@@ -12,11 +12,11 @@ require 'active_record/mod_sql_log_subscriber'
   let(:subscriber) { ::ActiveRecord::ModSqlLogSubscriber.new }
 
   before do
-    ::ActiveRecord::Base.logger = logger
+    allow(subscriber).to receive(:logger).and_return(logger)
   end
 
   after do
-    ::ActiveRecord::Base.logger = nil
+    allow(subscriber).to receive(:logger).and_return(nil)
   end
 
   def to_event(payload)
@@ -218,7 +218,7 @@ require 'active_record/mod_sql_log_subscriber'
           subscriber.sql(to_event(sql: sql, binds: binds, type_casted_binds: type_casted_binds))
 
           # expect(logger).to have_received(:info).with({ sql: sql, binds: [1] })
-          expect(sio.string).to include('{:sql=>"DELETE FROM users WHERE id = $1", :binds=>[1]}')
+          expect(sio.string).to include('{sql: "DELETE FROM users WHERE id = $1", binds: [1]}')
         end
       end
 
