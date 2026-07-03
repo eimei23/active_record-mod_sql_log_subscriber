@@ -6,7 +6,7 @@ require 'active_record'
 
 module ActiveRecord
   class ModSqlLogSubscriber < ::ActiveSupport::LogSubscriber
-    IGNORE_PAYLOAD_NAMES = ['SCHEMA', 'TRANSACTION'].freeze
+    IGNORE_PAYLOAD_NAMES = ['SCHEMA', 'TRANSACTION', 'EXPLAIN'].freeze
 
     class_attribute :disable,           default: false
     class_attribute :log_level,         default: :info
